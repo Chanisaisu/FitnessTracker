@@ -1,0 +1,578 @@
+/* ============================================================
+   FitTrack — style.css
+   
+   CSS = Cascading Style Sheets
+   ทำหน้าที่ควบคุมหน้าตาของทุก element ใน HTML
+   เช่น สี, ขนาด, ระยะห่าง, ตำแหน่ง, animation
+   
+   วิธีอ่าน CSS:
+   
+   .ชื่อ-class {
+     property: value;   ← บรรทัดนี้คือ "กฎ" หนึ่งข้อ
+   }
+   
+   ตัวอย่าง:
+   .card { background: #1A1A1A; }  ← ทุก element ที่มี class="card" จะพื้นหลังสีเทาเข้ม
+============================================================ */
+
+
+/* ---- Reset & Base ---- */
+/* Reset = ล้างค่าเริ่มต้นของ browser ที่แต่ละ browser ตั้งไม่เหมือนกัน */
+
+*, *::before, *::after {
+  /* * = หมายถึง "ทุก element ในหน้า" */
+  /* ::before และ ::after = element จำลองที่ CSS สร้างไว้ก่อนและหลัง element จริง */
+  box-sizing: border-box;
+  /* border-box = ทำให้การคำนวณขนาดง่ายขึ้น
+     ปกติถ้ากล่องกว้าง 100px แล้วมี padding 10px → กล่องจะกว้าง 120px (เกินกว่าที่ตั้ง)
+     พอใช้ border-box → กล่องยังคงกว้าง 100px รวม padding ด้วย */
+  margin: 0;    /* ลบระยะห่างรอบนอกทั้งหมดที่ browser ตั้งเอาไว้ */
+  padding: 0;   /* ลบระยะห่างด้านในทั้งหมดที่ browser ตั้งเอาไว้ */
+}
+
+
+/* ---- CSS Variables (ตัวแปรสี) ---- */
+:root {
+  /* :root = element สูงสุดของหน้า (คือ <html>)
+     เก็บ variable ไว้ที่นี่เพื่อให้ใช้ได้ทุกที่ในไฟล์
+     ข้อดี: อยากเปลี่ยนสีทั้งเว็บ แก้แค่จุดเดียว */
+
+  --bg:          #0F0F0F;  /* สีพื้นหลังหลัก (ดำเกือบสนิท) */
+  --surface:     #1A1A1A;  /* สีพื้นหลังการ์ด (เทาเข้ม) */
+  --surface-2:   #242424;  /* สีพื้นหลังกล่องด้านใน (เทาจางกว่านิดหน่อย) */
+  --border:      #2E2E2E;  /* สีขอบการ์ด */
+  --green:       #39FF14;  /* สีเขียวเรืองแสง (accent หลัก) */
+  --green-dim:   #1E8A09;  /* สีเขียวเข้มกว่า (ใช้ใน gradient) */
+  --amber:       #FFB800;  /* สีเหลืองส้ม (fatigue ระดับกลาง) */
+  --red:         #FF4444;  /* สีแดง (fatigue ระดับสูง / error) */
+  --text-primary:   #F0F0F0;  /* สีข้อความหลัก (ขาวนวล) */
+  --text-secondary: #888;     /* สีข้อความรอง (เทา ใช้กับ label, คำอธิบาย) */
+  --radius:    16px;  /* ความโค้งของมุมการ์ด */
+  --radius-sm: 10px;  /* ความโค้งของมุม element เล็กกว่า */
+
+  /* font = กำหนด font ที่ใช้ทั้งเว็บ
+     ใช้ system font stack = ใช้ font ที่มีอยู่แล้วในเครื่อง
+     ไม่ต้องโหลดเพิ่ม → เร็วกว่า */
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  /*        ↑ Mac/iPhone      ↑ Mac Chrome          ↑ Windows    ↑ backup  ↑ backup สุดท้าย */
+}
+
+
+html { font-size: 16px; }
+/* กำหนดขนาดตัวอักษรพื้นฐาน = 16px
+   สิ่งที่ใช้หน่วย "rem" จะอิงจากค่านี้ เช่น 1rem = 16px, 0.5rem = 8px */
+
+body {
+  background: var(--bg);
+  /* var(--bg) = ดึงค่าจาก variable --bg ที่ตั้งใน :root = #0F0F0F */
+  color: var(--text-primary);
+  /* กำหนดสีตัวอักษรเริ่มต้นทั้งหน้า element ลูกจะรับค่านี้ไปโดยอัตโนมัติ */
+  font-family: var(--font);
+  /* กำหนด font ทั้งหน้า */
+  min-height: 100vh;
+  /* vh = viewport height (ความสูงของหน้าจอ)
+     100vh = เต็มความสูงหน้าจอ min-height คือ "อย่างน้อยเท่านี้"
+     ทำให้พื้นหลังสีดำครอบคลุมทั้งหน้าแม้เนื้อหาสั้น */
+  padding-bottom: 40px;
+  /* เว้นระยะด้านล่าง 40px ไม่ให้เนื้อหาชิดขอบล่างมือถือ */
+}
+
+
+/* ---- Top Nav (แถบเมนูด้านบน) ---- */
+.top-nav {
+  position: sticky;
+  /* sticky = แถบนี้จะเลื่อนตามหน้าจนถึงตำแหน่งที่กำหนด แล้วค้างอยู่ตรงนั้น
+     ผู้ใช้เลื่อน scroll ลงแถบนี้จะยังอยู่ด้านบนเสมอ */
+  top: 0;
+  /* ค้างอยู่ที่ระยะ 0px จากด้านบนของหน้าจอ */
+  z-index: 100;
+  /* z-index = ลำดับความ "ลึก" ของ element (เหมือนชั้นกระดาษ)
+     100 = อยู่เหนือ element อื่น ๆ จะได้ไม่ถูกเนื้อหาทับ */
+  background: rgba(15,15,15,0.92);
+  /* rgba = สีพร้อมความโปร่งใส (R, G, B, Alpha)
+     0.92 = โปร่งใส 8% ทำให้เนื้อหาด้านล่างเห็นลาง ๆ ผ่านแถบได้ */
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  /* blur พื้นหลังด้านหลัง nav (Glassmorphism effect)
+     -webkit- = prefix สำหรับ Safari บน iPhone และ MacBook */
+  border-bottom: 1px solid var(--border);
+  /* เส้นขอบด้านล่าง หนา 1px สีเทา */
+  display: flex;
+  flex-direction: column;
+  /* flex = จัดเรียง element ด้านใน
+     column = เรียงในแนวตั้ง (brand อยู่บน, tabs อยู่ล่าง) */
+  align-items: center;
+  /* จัดให้อยู่กึ่งกลางแนวนอน */
+  padding: 12px 20px 0;
+  /* ระยะห่างด้านใน: บน 12px, ซ้าย-ขวา 20px, ล่าง 0 */
+}
+
+.nav-brand {
+  font-size: 13px;       /* ขนาดตัวอักษร */
+  font-weight: 700;      /* ความหนา: 700 = bold */
+  letter-spacing: 0.15em; /* ระยะห่างระหว่างตัวอักษร (em = สัดส่วนจากขนาด font) */
+  text-transform: uppercase; /* บังคับตัวพิมพ์ใหญ่ทั้งหมด */
+  color: var(--green);   /* สีเขียวเรืองแสง */
+  margin-bottom: 10px;   /* ระยะห่างด้านล่าง ก่อนถึงปุ่ม Tab */
+}
+
+.nav-tabs {
+  display: flex;  /* จัดปุ่ม 2 อันเคียงกันในแนวนอน */
+  gap: 0;         /* ไม่มีช่องว่างระหว่างปุ่ม */
+  position: relative; /* ต้องใช้เพื่อให้ ::after positioning ทำงานได้ */
+}
+
+.tab-btn {
+  background: none;    /* ไม่มีพื้นหลัง (โปร่งใส) */
+  border: none;        /* ไม่มีขอบ */
+  color: var(--text-secondary); /* สีเทา (ยังไม่ได้เลือก) */
+  font-size: 15px;
+  font-weight: 600;
+  font-family: var(--font); /* ต้องระบุอีกครั้งเพราะ button ไม่รับ inherit font */
+  padding: 8px 28px 12px;   /* บน 8px, ซ้าย-ขวา 28px, ล่าง 12px (พื้นที่สำหรับเส้น) */
+  cursor: pointer;           /* เปลี่ยน cursor เป็นรูปมือเมื่อ hover */
+  position: relative;        /* ต้องใช้เพื่อวาง ::after เส้นใต้ได้ */
+  transition: color 0.2s;    /* เมื่อสีเปลี่ยน ให้ค่อย ๆ เปลี่ยนใน 0.2 วินาที */
+}
+
+.tab-btn::after {
+  /* ::after = สร้าง element จำลองไว้หลังปุ่ม
+     ใช้ทำเส้นสีเขียวใต้ปุ่มที่ถูกเลือก */
+  content: '';        /* ต้องมี content เพื่อให้ ::after แสดงขึ้นมา */
+  position: absolute; /* วางตำแหน่งอิสระ ไม่กระทบ layout */
+  bottom: 0;          /* ชิดด้านล่างของปุ่ม */
+  left: 50%;
+  transform: translateX(-50%) scaleX(0);
+  /* เริ่มต้นซ่อนอยู่ด้วย scaleX(0) = บีบให้กว้าง 0 (ซ่อน)
+     เมื่อ active จะ scaleX(1) = แสดงเต็มความกว้าง */
+  width: 60%;         /* เส้นกว้าง 60% ของปุ่ม */
+  height: 2px;        /* เส้นสูง 2px */
+  background: var(--green);
+  border-radius: 2px 2px 0 0; /* โค้งมุมด้านบนสองมุม */
+  transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+  /* cubic-bezier = กำหนดความเร็วของ animation
+     ค่านี้ทำให้เส้นดีดออกมาเกินนิดนึงแล้วกลับมา (bouncy effect) */
+}
+
+.tab-btn.active {
+  color: var(--text-primary); /* สีขาว เมื่อปุ่มถูกเลือก */
+}
+
+.tab-btn.active::after {
+  transform: translateX(-50%) scaleX(1);
+  /* scaleX(1) = แสดงเส้นเต็มความกว้าง */
+}
+
+
+/* ---- Pages (หน้าที่สลับกัน) ---- */
+.page {
+  display: none; /* ซ่อนทุกหน้าก่อน JavaScript จะเพิ่ม active ให้หน้าที่ต้องแสดง */
+  padding: 16px;
+  max-width: 600px; /* กว้างสุด 600px บน desktop ไม่ให้ยืดเกิน */
+  margin: 0 auto;   /* auto ซ้าย-ขวา = จัดกลางหน้า */
+}
+
+.page.active {
+  display: block; /* แสดงเมื่อ JavaScript เพิ่ม class "active" */
+}
+
+
+/* ---- Cards (การ์ด) ---- */
+.card {
+  background: var(--surface);    /* พื้นหลังเทาเข้ม */
+  border: 1px solid var(--border); /* ขอบบาง ๆ */
+  border-radius: var(--radius);  /* มุมโค้ง 16px */
+  padding: 20px;                 /* ระยะห่างด้านใน */
+  margin-bottom: 14px;           /* ระยะห่างระหว่างการ์ด */
+}
+
+.card-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-secondary); /* เทา */
+  margin-bottom: 16px;          /* ระยะห่างก่อนเนื้อหาการ์ด */
+}
+
+
+/* ---- Profile Card ---- */
+.profile-grid {
+  display: grid;
+  /* grid = ระบบจัดเรียงที่ทรงพลังกว่า flex
+     เหมาะกับ layout 2 มิติ (แถวและคอลัมน์) */
+  grid-template-columns: 1fr 1fr;
+  /* แบ่งเป็น 2 คอลัมน์ กว้างเท่ากัน
+     1fr = 1 fraction (1 ส่วน) ถ้ามีสองอัน แต่ละอันได้ 50% */
+  gap: 12px;         /* ช่องว่างระหว่าง cell */
+  margin-bottom: 20px;
+}
+
+.stat-block {
+  background: var(--surface-2); /* เทาจางกว่าพื้นหลังการ์ดนิดหน่อย */
+  border-radius: var(--radius-sm);
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column; /* เรียง: ตัวเลข → หน่วย → label จากบนลงล่าง */
+}
+
+.stat-block.highlight {
+  /* กล่อง "Remaining" ที่ต้องเน้นเป็นพิเศษ */
+  background: rgba(57,255,20,0.08); /* สีเขียวจาง ๆ (8% opacity) */
+  border: 1px solid rgba(57,255,20,0.2); /* ขอบสีเขียวจาง (20% opacity) */
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: 800; /* หนามาก */
+  line-height: 1;   /* บรรทัดสูงเท่าตัวอักษร ไม่มีระยะห่างพิเศษ */
+  color: var(--text-primary);
+}
+
+.stat-block.highlight .stat-value {
+  /* เมื่อ stat-value อยู่ใน stat-block.highlight ให้ข้อความสีเขียว */
+  color: var(--green);
+}
+
+.stat-unit {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Progress Bar */
+.progress-labels {
+  display: flex;
+  justify-content: space-between; /* กระจาย: ซ้ายสุดและขวาสุด */
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.progress-bar-bg {
+  background: var(--surface-2); /* ราง progress bar สีเทา */
+  border-radius: 100px;         /* โค้งมาก = ได้รูปแคปซูล */
+  height: 8px;
+  overflow: hidden; /* ซ่อนส่วนของ fill ที่เกินออกมา */
+}
+
+.progress-bar-fill {
+  height: 100%;
+  width: 0%;    /* เริ่มต้น 0% JavaScript จะเปลี่ยนค่านี้ */
+  background: linear-gradient(90deg, var(--green-dim), var(--green));
+  /* linear-gradient = ไล่สีจากซ้ายไปขวา
+     90deg = แนวนอน
+     จากสีเขียวเข้ม → เขียวสว่าง */
+  border-radius: 100px;
+  transition: width 0.6s cubic-bezier(0.34,1.2,0.64,1);
+  /* เมื่อ JavaScript เปลี่ยน width ให้ค่อย ๆ เลื่อน (animated) */
+}
+
+
+/* ---- Fatigue Card ---- */
+.fatigue-display {
+  display: flex;
+  align-items: baseline; /* จัดตามเส้น baseline ของตัวอักษร */
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.fatigue-number {
+  font-size: 48px; /* ตัวเลขใหญ่มาก */
+  font-weight: 900;
+  line-height: 1;
+}
+
+.fatigue-desc {
+  font-size: 16px;
+  color: var(--text-secondary);
+}
+
+.fatigue-dots {
+  display: flex; /* เรียงจุด 5 อันในแนวนอน */
+  gap: 6px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%; /* วงกลมสมบูรณ์ (50% = ครึ่งหนึ่งของขนาด) */
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  transition: background 0.2s, border-color 0.2s;
+}
+
+/* สีจุดแต่ละระดับ — JavaScript เพิ่ม class เหล่านี้ */
+.dot.active-1 { background: var(--green);  border-color: var(--green); }
+.dot.active-2 { background: #8BFF14;       border-color: #8BFF14; }
+.dot.active-3 { background: var(--amber);  border-color: var(--amber); }
+.dot.active-4 { background: #FF8800;       border-color: #FF8800; }
+.dot.active-5 { background: var(--red);    border-color: var(--red); }
+
+
+/* ---- Recommendation Card ---- */
+.recommendation-card {
+  border-color: rgba(57,255,20,0.15); /* ขอบเขียวจาง ๆ */
+  background: rgba(57,255,20,0.04);   /* พื้นหลังเขียวจางมาก (4% opacity) */
+}
+
+.recommendation-text {
+  font-size: 16px;
+  line-height: 1.6; /* ระยะห่างระหว่างบรรทัด (1.6 × ขนาด font) */
+  color: var(--text-primary);
+}
+
+
+/* ---- Activity / History Lists ---- */
+.recent-activity-list, .history-list {
+  display: flex;
+  flex-direction: column; /* เรียง row จากบนลงล่าง */
+  gap: 8px;               /* ช่องว่างระหว่างแต่ละ row */
+}
+
+.activity-row, .history-row {
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between; /* เนื้อหาซ้าย, วันที่ขวา */
+  align-items: center;
+  font-size: 14px;
+}
+
+.activity-row .act-type {
+  font-weight: 700;
+  color: var(--green); /* ประเภทกิจกรรมสีเขียว */
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.activity-row .act-detail {
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+.activity-row .act-date {
+  color: var(--text-secondary);
+  font-size: 12px;
+  text-align: right;
+}
+
+.history-row .h-main { font-weight: 600; }
+.history-row .h-date {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.empty-state {
+  color: var(--text-secondary);
+  font-size: 14px;
+  padding: 8px 0;
+  text-align: center; /* จัดกึ่งกลาง */
+}
+
+
+/* ---- Forms (ฟอร์มกรอกข้อมูล) ---- */
+.form-group {
+  margin-bottom: 14px; /* ระยะห่างระหว่างแต่ละ field */
+}
+
+.form-group label {
+  display: block; /* block = ขึ้นบรรทัดใหม่ก่อน input */
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  margin-bottom: 6px; /* ระยะห่างระหว่าง label กับ input */
+}
+
+.form-group input,
+.form-group select {
+  /* กำหนด style ให้ทั้ง input และ select พร้อมกัน */
+  width: 100%;       /* เต็มความกว้างของ form-group */
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: var(--font); /* ต้องระบุ ไม่งั้น input จะใช้ font default ของ browser */
+  font-size: 16px;
+  /* font-size: 16px บน input ป้องกัน iOS Safari auto-zoom
+     ถ้าต่ำกว่า 16px มือถือจะ zoom เข้าอัตโนมัติเมื่อ focus */
+  padding: 12px 14px;
+  outline: none; /* ลบกรอบสีฟ้าที่ browser ใส่เมื่อ focus */
+  transition: border-color 0.2s;
+  -webkit-appearance: none;
+  appearance: none;
+  /* ลบ style เริ่มต้นของ browser (โดยเฉพาะ select)
+     เพื่อควบคุมหน้าตาเองทั้งหมด */
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  /* :focus = เมื่อผู้ใช้คลิกหรือ tab มาที่ input นี้ */
+  border-color: var(--green); /* ขอบเปลี่ยนเป็นสีเขียว */
+}
+
+.form-group select {
+  /* เพิ่ม custom ลูกศรสำหรับ dropdown */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  /* data:image/svg+xml = ฝัง SVG โดยตรงใน CSS ไม่ต้องใช้ไฟล์แยก
+     SVG นี้คือลูกศรลงสีเทา */
+  background-repeat: no-repeat;
+  background-position: right 14px center; /* วางลูกศรชิดขวา */
+  padding-right: 36px; /* เว้นพื้นที่ขวาสำหรับลูกศร ไม่ให้ข้อความทับ */
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* 2 คอลัมน์เท่ากัน */
+  gap: 10px;
+}
+
+
+/* ---- Exercise Suggestion Chips ---- */
+.exercise-suggestions {
+  display: flex;
+  flex-wrap: wrap; /* ขึ้นบรรทัดใหม่เมื่อไม่พอ */
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.exercise-chip {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 100px; /* รูปแคปซูล */
+  color: var(--text-primary);
+  font-size: 13px;
+  font-family: var(--font);
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.exercise-chip:hover,
+.exercise-chip.selected {
+  /* :hover = เมื่อเอาเมาส์ชี้ (desktop)
+     .selected = เมื่อ JavaScript เพิ่ม class นี้ (กดเลือกแล้ว) */
+  background: rgba(57,255,20,0.1);
+  border-color: var(--green);
+  color: var(--green);
+}
+
+
+/* ---- Save Button ---- */
+.btn-save {
+  width: 100%;
+  background: var(--green);  /* พื้นหลังสีเขียวสด */
+  color: #000;               /* ตัวอักษรดำ (contrast สูงบนพื้นเขียว) */
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 800;
+  padding: 14px;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: opacity 0.15s, transform 0.1s;
+}
+
+.btn-save:active {
+  /* :active = เมื่อกดค้างอยู่ */
+  transform: scale(0.98); /* ย่อลงนิดหน่อยเหมือนกดจริง */
+  opacity: 0.85;           /* จางลง */
+}
+
+
+/* ---- Fatigue Picker (ปุ่มเลือกความล้า) ---- */
+.fatigue-instruction {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+.fatigue-picker {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap; /* ขึ้นบรรทัดใหม่บนหน้าจอเล็กมาก */
+}
+
+.fatigue-btn {
+  flex: 1;          /* แต่ละปุ่มขยายเพื่อแบ่งพื้นที่เท่ากัน */
+  min-width: 56px;  /* กว้างน้อยสุด 56px */
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: var(--font);
+  padding: 10px 4px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column; /* เรียง: emoji → ตัวเลข → ข้อความ จากบนลงล่าง */
+  align-items: center;    /* จัดกึ่งกลางแนวนอน */
+  gap: 4px;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.fatigue-btn .f-icon { font-size: 20px; }
+.fatigue-btn .f-num  { font-size: 18px; font-weight: 800; }
+.fatigue-btn .f-text { font-size: 10px; color: var(--text-secondary); text-align: center; }
+
+.fatigue-btn.selected {
+  /* เมื่อ JavaScript เพิ่ม class "selected" (ผู้ใช้กดเลือก) */
+  border-color: var(--green);
+  background: rgba(57,255,20,0.08);
+}
+
+.fatigue-btn.selected .f-num,
+.fatigue-btn.selected .f-text {
+  color: var(--green);
+}
+
+
+/* ---- Save Feedback (ข้อความยืนยันหลัง save) ---- */
+.save-feedback {
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--green);
+  min-height: 18px; /* จอง space ไว้ก่อน ไม่ให้ layout กระตุกเมื่อข้อความปรากฎ */
+  text-align: center;
+}
+
+
+/* ---- Responsive: จอใหญ่ขึ้น ---- */
+@media (min-width: 480px) {
+  /* @media = บรรทัดนี้ทำงานเมื่อหน้าจอกว้างมากกว่า 480px */
+
+  .profile-grid {
+    grid-template-columns: repeat(4, 1fr);
+    /* repeat(4, 1fr) = 4 คอลัมน์เท่ากัน
+       บนมือถือเป็น 2 คอลัมน์ บน tablet/desktop เป็น 4 คอลัมน์ */
+  }
+
+  .fatigue-picker {
+    flex-wrap: nowrap; /* บนจอใหญ่ ปุ่ม 5 อันเรียงแถวเดียว */
+  }
+}
+
+
+/* ---- Reduced Motion (ลด animation สำหรับผู้ใช้ที่ตั้งค่าไว้) ---- */
+@media (prefers-reduced-motion: reduce) {
+  /* คนที่มีอาการ motion sickness หรือปวดหัวจาก animation
+     สามารถตั้งค่าใน OS ได้ CSS นี้จะปิด animation ทั้งหมด */
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important; /* แทบไม่มี animation */
+    animation-duration: 0.01ms !important;
+  }
+}

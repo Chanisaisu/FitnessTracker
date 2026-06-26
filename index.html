@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<!-- 
+  DOCTYPE html = บอก browser ว่านี่คือไฟล์ HTML เวอร์ชันใหม่ล่าสุด (HTML5)
+  ต้องมีบรรทัดนี้เป็นบรรทัดแรกเสมอ
+-->
+
+<html lang="th">
+<!-- 
+  <html> = แท็กเริ่มต้นของทุกหน้าเว็บ ทุกอย่างต้องอยู่ในนี้
+  lang="th" = บอกว่าภาษาในหน้านี้คือภาษาไทย (ช่วย screen reader และ SEO)
+-->
+
+<head>
+<!-- 
+  <head> = ส่วนหัวของหน้า — ผู้ใช้ไม่เห็นส่วนนี้โดยตรง
+  ใช้เก็บการตั้งค่าต่าง ๆ เช่น ชื่อหน้า, ลิงก์ CSS, font
+-->
+
+  <meta charset="UTF-8" />
+  <!-- charset="UTF-8" = รองรับตัวอักษรทุกภาษาในโลก รวมถึงภาษาไทย
+       ถ้าไม่ใส่บรรทัดนี้ ภาษาไทยจะแสดงผิดเพี้ยน (เป็น ???) -->
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- viewport = บอก browser บนมือถือให้แสดงผลตามขนาดหน้าจอจริง
+       ถ้าไม่ใส่ มือถือจะ zoom out ออกไปแสดงแบบ desktop ซึ่งตัวเล็กมาก -->
+
+  <title>FitTrack — Personal Fitness Tracker</title>
+  <!-- <title> = ชื่อที่แสดงบน Tab ของ browser และ bookmark -->
+
+  <link rel="stylesheet" href="style.css" />
+  <!-- เชื่อมต่อไฟล์ style.css เข้ากับหน้านี้
+       rel="stylesheet" = บอกว่าไฟล์ที่ลิงก์คือไฟล์ CSS
+       href="style.css" = ชื่อไฟล์ CSS (ต้องอยู่ใน folder เดียวกัน) -->
+
+</head>
+
+<body>
+<!-- 
+  <body> = ส่วนที่ผู้ใช้เห็นและโต้ตอบได้ทั้งหมด
+  ทุก element ที่แสดงบนหน้าจอต้องอยู่ในนี้
+-->
+
+  <!-- ===== แถบเมนูด้านบน (TikTok Style) ===== -->
+  <header class="top-nav">
+  <!-- 
+    <header> = แท็กสำหรับส่วนหัวของหน้า (semantic HTML)
+    class="top-nav" = ตั้งชื่อกลุ่มให้ element นี้
+                      CSS จะใช้ชื่อนี้มากำหนดหน้าตา
+  -->
+
+    <div class="nav-brand">FitTrack</div>
+    <!-- 
+      <div> = กล่องว่าง ๆ ใช้จัดกลุ่ม element
+      class="nav-brand" = CSS จะทำให้ข้อความนี้เป็นสีเขียวและเล็กกว่า
+    -->
+
+    <div class="nav-tabs">
+    <!-- กล่องสำหรับจัดกลุ่มปุ่ม Tab ทั้งสองอัน -->
+
+      <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+      <!-- 
+        <button> = ปุ่มที่กดได้
+        class="tab-btn active" = ใช้ style จาก CSS สองชุด:
+          - tab-btn = รูปร่างปุ่ม tab
+          - active  = แสดงว่าปุ่มนี้ถูกเลือกอยู่ (มีเส้นสีเขียวด้านล่าง)
+        data-tab="dashboard" = เก็บข้อมูลว่าปุ่มนี้เปิดหน้าอะไร
+                               JavaScript จะอ่านค่านี้เพื่อสลับหน้า
+      -->
+
+      <button class="tab-btn" data-tab="activity">Activity</button>
+      <!-- ปุ่ม Tab ที่สอง ไม่มี "active" เพราะยังไม่ได้ถูกเลือก -->
+
+    </div>
+  </header>
+
+
+  <!-- ===== หน้า DASHBOARD ===== -->
+  <main id="page-dashboard" class="page active">
+  <!-- 
+    <main> = แท็ก HTML สำหรับเนื้อหาหลักของหน้า
+    id="page-dashboard" = ชื่อเฉพาะตัวของ element นี้ (ทั้งหน้าจะมีได้แค่อันเดียว)
+                          JavaScript จะใช้ id นี้ค้นหา element และแสดง/ซ่อน
+    class="page active" = active = แสดงอยู่ตอนนี้ (CSS จะทำให้ display: block)
+  -->
+
+    <!-- การ์ด Profile -->
+    <section class="card profile-card">
+    <!-- 
+      <section> = ส่วนหนึ่งของหน้า (เหมือน <div> แต่มีความหมายทาง semantic มากกว่า)
+      class="card profile-card" = ใช้ style จาก CSS:
+        - card = กล่องมุมโค้ง พื้นหลังเทา
+        - profile-card = style เพิ่มเติมเฉพาะการ์ดนี้
+    -->
+
+      <div class="card-label">Profile</div>
+      <!-- หัวข้อเล็ก ๆ ด้านบนการ์ด (CSS ทำให้ตัวเล็ก สีเทา ตัวพิมพ์ใหญ่) -->
+
+      <div class="profile-grid">
+      <!-- กล่องที่ใช้ CSS Grid จัดเรียงข้อมูล 4 ช่องในแนวนอน -->
+
+        <!-- ช่องน้ำหนักปัจจุบัน -->
+        <div class="stat-block">
+          <span class="stat-value" id="d-weight">—</span>
+          <!-- 
+            <span> = กล่องเล็ก ๆ ใช้ครอบข้อความที่ต้องการ style พิเศษ
+            id="d-weight" = JavaScript จะค้นหา element นี้และเปลี่ยนข้อความ
+                            เช่น เปลี่ยน "—" เป็น "112.5"
+          -->
+          <span class="stat-unit">kg</span>
+          <!-- หน่วย kg ที่แสดงตาม -->
+          <span class="stat-label">Current Weight</span>
+          <!-- ป้ายกำกับด้านล่าง -->
+        </div>
+
+        <!-- ช่องส่วนสูง -->
+        <div class="stat-block">
+          <span class="stat-value" id="d-height">178</span>
+          <!-- ค่าเริ่มต้นคือ 178 (ส่วนสูง default จาก profile) -->
+          <span class="stat-unit">cm</span>
+          <span class="stat-label">Height</span>
+        </div>
+
+        <!-- ช่อง BMI -->
+        <div class="stat-block">
+          <span class="stat-value" id="d-bmi">—</span>
+          <!-- JavaScript คำนวณ BMI และใส่ค่าตรงนี้ -->
+          <span class="stat-unit"></span>
+          <span class="stat-label">BMI</span>
+        </div>
+
+        <!-- ช่องน้ำหนักที่เหลือต้องลด (ไฮไลต์สีเขียว) -->
+        <div class="stat-block highlight">
+        <!-- highlight = CSS จะทำกล่องนี้มีขอบสีเขียวและพื้นหลังเขียวจาง ๆ -->
+          <span class="stat-value" id="d-remaining">—</span>
+          <span class="stat-unit">kg</span>
+          <span class="stat-label">Remaining</span>
+        </div>
+
+      </div><!-- จบ profile-grid -->
+
+      <!-- Progress Bar แสดงความคืบหน้า -->
+      <div class="progress-wrap">
+
+        <div class="progress-labels">
+        <!-- แถวข้อความด้านบน progress bar -->
+          <span id="d-goal-label">Goal: 90 kg</span>
+          <!-- JavaScript จะอัปเดตข้อความนี้จาก localStorage -->
+          <span id="d-start-label">Start: 114 kg</span>
+        </div>
+
+        <div class="progress-bar-bg">
+        <!-- แถบสีเทา (พื้นหลัง progress bar) -->
+          <div class="progress-bar-fill" id="d-progress-fill"></div>
+          <!-- 
+            แถบสีเขียวด้านใน
+            JavaScript จะเปลี่ยน width ของ element นี้
+            เช่น ลดไป 5 kg จาก 24 kg = width: 20.8%
+          -->
+        </div>
+
+      </div><!-- จบ progress-wrap -->
+
+    </section><!-- จบ profile-card -->
+
+
+    <!-- การ์ด Fatigue (ระดับความล้า) -->
+    <section class="card fatigue-card">
+      <div class="card-label">Today's Fatigue</div>
+
+      <div class="fatigue-display" id="d-fatigue-display">
+      <!-- กล่องแสดงตัวเลขและคำอธิบายระดับความล้า -->
+
+        <span class="fatigue-number" id="d-fatigue-num">—</span>
+        <!-- ตัวเลขใหญ่ ๆ (1-5) JavaScript จะเปลี่ยนสีตามระดับ -->
+
+        <span class="fatigue-desc" id="d-fatigue-desc">ยังไม่บันทึก</span>
+        <!-- คำอธิบาย เช่น "สดมาก" หรือ "ควรพัก" -->
+
+      </div>
+
+      <div class="fatigue-dots" id="d-fatigue-dots">
+      <!-- จุดสีเล็ก ๆ 5 จุด แสดง visual ระดับความล้า -->
+        <span class="dot" data-level="1"></span>
+        <span class="dot" data-level="2"></span>
+        <span class="dot" data-level="3"></span>
+        <span class="dot" data-level="4"></span>
+        <span class="dot" data-level="5"></span>
+        <!-- JavaScript จะเพิ่ม class เช่น "active-3" เพื่อเปลี่ยนสีจุด -->
+      </div>
+
+    </section>
+
+
+    <!-- การ์ดคำแนะนำ -->
+    <section class="card recommendation-card">
+      <div class="card-label">Recommendation</div>
+      <div class="recommendation-text" id="d-recommendation">กำลังวิเคราะห์ข้อมูล...</div>
+      <!-- JavaScript จะใส่ข้อความแนะนำตรงนี้ตาม rule-based logic -->
+    </section>
+
+
+    <!-- การ์ดกิจกรรมล่าสุด -->
+    <section class="card">
+      <div class="card-label">Recent Activity</div>
+      <div id="d-recent-activity" class="recent-activity-list">
+        <div class="empty-state">ยังไม่มีกิจกรรม — ไปบันทึกกันเลย!</div>
+        <!-- ข้อความนี้จะถูกแทนที่ด้วย JavaScript เมื่อมีข้อมูล -->
+      </div>
+    </section>
+
+
+    <!-- ประวัติน้ำหนัก -->
+    <section class="card">
+      <div class="card-label">Weight History</div>
+      <div id="d-weight-history" class="history-list">
+        <div class="empty-state">ยังไม่มีข้อมูลน้ำหนัก</div>
+      </div>
+    </section>
+
+    <!-- ประวัติ Cardio -->
+    <section class="card">
+      <div class="card-label">Cardio History</div>
+      <div id="d-cardio-history" class="history-list">
+        <div class="empty-state">ยังไม่มีข้อมูล Cardio</div>
+      </div>
+    </section>
+
+    <!-- ประวัติ Strength -->
+    <section class="card">
+      <div class="card-label">Strength History</div>
+      <div id="d-strength-history" class="history-list">
+        <div class="empty-state">ยังไม่มีข้อมูล Strength</div>
+      </div>
+    </section>
+
+  </main><!-- จบหน้า Dashboard -->
+
+
+  <!-- ===== หน้า ACTIVITY ===== -->
+  <main id="page-activity" class="page">
+  <!-- 
+    ไม่มี class "active" เพราะหน้านี้ซ่อนอยู่ตอนเริ่มต้น
+    JavaScript จะเพิ่ม/ลบ "active" เมื่อกดปุ่ม Tab
+  -->
+
+    <!-- ฟอร์มบันทึกน้ำหนัก -->
+    <section class="card">
+      <div class="card-label">⚖️ Weight Entry</div>
+
+      <div class="form-group">
+      <!-- form-group = CSS จัดระยะห่างระหว่าง label กับ input -->
+        <label for="w-date">Date</label>
+        <!-- 
+          <label> = ป้ายกำกับของ input
+          for="w-date" = เชื่อมกับ input ที่มี id="w-date"
+                         กดที่ label แล้ว cursor จะไปที่ input นั้น
+        -->
+        <input type="date" id="w-date" />
+        <!-- 
+          <input> = ช่องกรอกข้อมูล
+          type="date" = browser จะแสดง date picker (ปฏิทิน)
+          id="w-date" = ชื่อที่ JavaScript ใช้ดึงค่าออกมา
+        -->
+      </div>
+
+      <div class="form-group">
+        <label for="w-weight">Weight (kg)</label>
+        <input type="number" id="w-weight" placeholder="e.g. 112.5" step="0.1" min="30" max="300" />
+        <!-- 
+          type="number" = รับเฉพาะตัวเลข บน mobile จะขึ้น keyboard ตัวเลข
+          placeholder = ข้อความตัวอย่างที่จางๆ เมื่อยังไม่ได้กรอก
+          step="0.1"  = เพิ่ม/ลดทีละ 0.1 (รองรับทศนิยม เช่น 112.3)
+          min/max     = จำกัดค่าที่กรอกได้
+        -->
+      </div>
+
+      <button class="btn-save" onclick="saveWeight()">Save Weight</button>
+      <!-- 
+        onclick="saveWeight()" = เมื่อกดปุ่มนี้ ให้เรียก function saveWeight() ใน script.js
+        JavaScript จะรับค่าจาก input แล้วบันทึกลง localStorage
+      -->
+
+      <div class="save-feedback" id="w-feedback"></div>
+      <!-- กล่องว่าง JavaScript จะใส่ข้อความเช่น "✓ บันทึกแล้ว" ตรงนี้ชั่วคราว -->
+
+    </section>
+
+
+    <!-- ฟอร์มบันทึก Cardio (วิ่ง) -->
+    <section class="card">
+      <div class="card-label">🏃 Cardio Entry</div>
+
+      <div class="form-group">
+        <label for="c-date">Date</label>
+        <input type="date" id="c-date" />
+      </div>
+
+      <div class="form-group">
+        <label for="c-distance">Distance (km)</label>
+        <input type="number" id="c-distance" placeholder="e.g. 5.0" step="0.1" min="0" />
+      </div>
+
+      <div class="form-group">
+        <label for="c-duration">Duration (minutes)</label>
+        <input type="number" id="c-duration" placeholder="e.g. 38" step="1" min="0" />
+      </div>
+
+      <div class="form-group">
+        <label for="c-pace">Pace (min/km) — optional</label>
+        <input type="text" id="c-pace" placeholder="e.g. 7:30 (คำนวณอัตโนมัติถ้าไม่ใส่)" />
+        <!-- 
+          type="text" = รับข้อความทั่วไป เพราะ pace มีรูปแบบ "7:30" (มีเครื่องหมาย :)
+          ถ้าปล่อยว่าง JavaScript จะคำนวณ pace ให้อัตโนมัติจาก distance ÷ duration
+        -->
+      </div>
+
+      <button class="btn-save" onclick="saveCardio()">Save Cardio</button>
+      <div class="save-feedback" id="c-feedback"></div>
+
+    </section>
+
+
+    <!-- ฟอร์มบันทึก Strength (เล่นเวท) -->
+    <section class="card">
+      <div class="card-label">💪 Strength Entry</div>
+
+      <div class="form-group">
+        <label for="s-date">Date</label>
+        <input type="date" id="s-date" />
+      </div>
+
+      <div class="form-group">
+        <label for="s-equipment">Equipment</label>
+        <select id="s-equipment">
+        <!-- 
+          <select> = dropdown เลือกตัวเลือก
+          ไม่ใช้ input พิมพ์เอง เพราะมีตัวเลือกแน่นอน
+        -->
+          <option value="">— เลือก Equipment —</option>
+          <!-- option แรกคือ placeholder บอกให้เลือก value="" = ค่าว่าง -->
+          <option value="Bodyweight">Bodyweight</option>
+          <option value="Dumbbell">Dumbbell</option>
+          <option value="Resistance Band">Resistance Band</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="s-muscle">Muscle Group</label>
+        <select id="s-muscle" onchange="updateExercises()">
+        <!-- 
+          onchange = เมื่อเปลี่ยนค่าใน dropdown นี้
+          ให้เรียก function updateExercises() ใน script.js
+          JavaScript จะแสดงปุ่มท่าออกกำลังกายที่เหมาะสม
+        -->
+          <option value="">— เลือก Muscle Group —</option>
+          <option value="Chest">Chest</option>
+          <option value="Back">Back</option>
+          <option value="Shoulder">Shoulder</option>
+          <option value="Arm">Arm</option>
+          <option value="Leg">Leg</option>
+          <option value="Core">Core</option>
+        </select>
+      </div>
+
+      <!-- ปุ่มท่าออกกำลังกาย (แสดงอัตโนมัติหลังเลือก Muscle Group) -->
+      <div class="exercise-suggestions" id="s-exercise-suggestions"></div>
+      <!-- 
+        ตอนแรกว่างเปล่า
+        JavaScript จะสร้างปุ่มท่าต่าง ๆ และใส่เข้ามาในนี้
+        เช่น เลือก Chest → จะเห็นปุ่ม "Push Up", "Dumbbell Press" ฯลฯ
+      -->
+
+      <div class="form-group">
+        <label for="s-exercise">Exercise</label>
+        <input type="text" id="s-exercise" placeholder="เลือกจากรายการหรือพิมพ์เอง" />
+        <!-- กดปุ่มท่าไหน JavaScript จะใส่ชื่อท่านั้นในช่องนี้ หรือพิมพ์เองก็ได้ -->
+      </div>
+
+      <!-- Sets และ Reps อยู่คู่กันในแนวนอน -->
+      <div class="form-row">
+      <!-- form-row = CSS จัด 2 ช่องเคียงกันซ้าย-ขวา -->
+        <div class="form-group">
+          <label for="s-sets">Sets</label>
+          <input type="number" id="s-sets" placeholder="3" min="1" max="20" />
+        </div>
+        <div class="form-group">
+          <label for="s-reps">Reps</label>
+          <input type="number" id="s-reps" placeholder="12" min="1" max="100" />
+        </div>
+      </div>
+
+      <button class="btn-save" onclick="saveStrength()">Save Strength</button>
+      <div class="save-feedback" id="s-feedback"></div>
+
+    </section>
+
+
+    <!-- ฟอร์มบันทึกความล้า -->
+    <section class="card">
+      <div class="card-label">😴 Fatigue Level</div>
+      <p class="fatigue-instruction">วันนี้รู้สึกอย่างไร?</p>
+      <!-- <p> = paragraph ข้อความธรรมดา -->
+
+      <div class="fatigue-picker" id="fatigue-picker">
+      <!-- กล่องที่เก็บปุ่มเลือกระดับความล้าทั้ง 5 อัน -->
+
+        <!-- ปุ่มแต่ละอันเก็บ data-level ไว้เผื่อ JavaScript ต้องการ -->
+        <button class="fatigue-btn" data-level="1" onclick="selectFatigue(1)">
+          <span class="f-icon">⚡</span>   <!-- emoji ไอคอน -->
+          <span class="f-num">1</span>     <!-- ตัวเลข -->
+          <span class="f-text">สดมาก</span><!-- คำอธิบาย -->
+        </button>
+
+        <button class="fatigue-btn" data-level="2" onclick="selectFatigue(2)">
+          <span class="f-icon">😊</span>
+          <span class="f-num">2</span>
+          <span class="f-text">ปกติ</span>
+        </button>
+
+        <button class="fatigue-btn" data-level="3" onclick="selectFatigue(3)">
+          <span class="f-icon">😐</span>
+          <span class="f-num">3</span>
+          <span class="f-text">เริ่มล้า</span>
+        </button>
+
+        <button class="fatigue-btn" data-level="4" onclick="selectFatigue(4)">
+          <span class="f-icon">😩</span>
+          <span class="f-num">4</span>
+          <span class="f-text">ล้ามาก</span>
+        </button>
+
+        <button class="fatigue-btn" data-level="5" onclick="selectFatigue(5)">
+          <span class="f-icon">🛑</span>
+          <span class="f-num">5</span>
+          <span class="f-text">ควรพัก</span>
+        </button>
+
+      </div><!-- จบ fatigue-picker -->
+
+      <button class="btn-save" onclick="saveFatigue()">Save Fatigue</button>
+      <div class="save-feedback" id="f-feedback"></div>
+
+    </section>
+
+  </main><!-- จบหน้า Activity -->
+
+  <script src="script.js"></script>
+  <!-- 
+    โหลดไฟล์ script.js
+    วางไว้ท้าย <body> เพราะ JavaScript ต้องรอให้ HTML โหลดก่อน
+    ถ้าวางไว้ใน <head> JavaScript จะหา element ไม่เจอเพราะยังไม่ถูกสร้าง
+  -->
+
+</body>
+</html>
